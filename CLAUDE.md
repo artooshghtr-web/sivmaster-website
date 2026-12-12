@@ -272,6 +272,19 @@ PDFs, `README-setup-notes.txt` and the original zip are gitignored for this reas
 owner's phone and email already appear in the site footer, so they are not new exposure —
 but do not add anything further.
 
+### The downloadable PDF is withdrawn (2026-12-12)
+
+The owner is re-reading the manual and wants changes before it goes out, so the download
+offer was removed: the `.download-card` block in `manual.html` and the `.course-download`
+line in `courses.html`. `SIV-Manual.pdf` was moved out of the web root to
+`build/SIV-Manual-draft.pdf` (gitignored) and dropped from `PAYLOAD`, so it is not
+served, not in the public repo, and not reachable by guessing the URL.
+
+The `.download-card` CSS and the `/SIV-Manual.pdf` rule in `_headers` were left in place
+for when it returns. To restore: regenerate the PDF, put it back in `sivmaster-site/`,
+re-add it to `PAYLOAD`, and restore the two markup blocks from git history
+(commit before this one).
+
 ### Known broken: the forms
 
 `register.html` and `contact.html` both post to `https://formspree.io/f/YOUR_FORM_ID` —
