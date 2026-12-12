@@ -22,10 +22,11 @@ Do use:
 - Hand-written HTML, CSS and vanilla JS, edited in place
 - CSS custom properties, grid/flex, `@media` — the browser is the only runtime
 
-The one server-side exception is `sivmaster-site/php/`: two optional PHP form handlers
-for the registration and contact forms, used only if the host has PHP enabled. They are
-plain PHP with no dependencies, and the forms fall back to Formspree without them. This
-does not open the door to a PHP application — see README.txt section 2.
+There was a server-side exception, `php/`: two plain PHP form handlers. They are **no
+longer deployed and no longer used** — the forms post to Formspree, and Cloudflare Pages
+cannot run PHP at all. They are kept at the repo root as a fallback for the legacy host,
+with a `CONTACT_EMAIL_HERE` placeholder instead of a real address (public repo). This
+does not open the door to a PHP application.
 
 If a library is genuinely needed, load it from a CDN with a `<script src>` tag pinned to
 an exact version, or vendor the single minified file into the repo. Never add a
@@ -34,25 +35,34 @@ dependency that requires an install or build step.
 ## Layout
 
 ```
-sivmaster-site/          THE SITE — everything that gets deployed lives here
+sivmaster-site/          THE WEB ROOT — pure public files, nothing else
   index.html             Home
-  courses.html           SIV / Acro / Cross-Country / Beginner
+  courses.html           SIV / Acro / Cross-Country / Beginner + 2027 dates
   manual.html            The SIV Manual — General Briefing + Exercises
   about.html             About Artoosh
   register.html          Registration form
   contact.html           Contact page + form
+  SIV-Manual.pdf         Downloadable manual
   css/style.css          All styling, one file
   js/script.js           Mobile menu + form submit behaviour
-  php/                   Optional PHP form handlers
   images/                Photos
-  README.txt             Owner-facing setup notes — NOT deployed (see below)
+  _headers               Cloudflare Pages cache + security headers
 
-package.sh               Builds the production zip
-build/                   Generated archives
-*.pdf                    Source documents the site content is written from
-sivmaster-website.zip    The archive the site was originally delivered as
-.claude/launch.json      Local preview config (not deployed)
+php/                     Optional PHP handlers — UNUSED, not deployed
+README.md                Public repo readme
+README-setup-notes.txt   Owner-facing setup notes — gitignored
+package.sh               Builds the legacy hosting.com.tr zip (fallback)
+build/                   Generated archives — gitignored
+*.pdf                    Source documents — gitignored
+sivmaster-website.zip    Originally delivered archive — gitignored
+.claude/launch.json      Local preview config
 ```
+
+**`sivmaster-site/` is a pure web root.** Every file in it is public. This is
+structural, not a convention to remember: `README-setup-notes.txt` and `php/`
+were moved to the repo root on 2026-12-12 so that no host — Cloudflare Pages
+serves the whole output directory — can ever expose them. Never put anything
+non-public back inside `sivmaster-site/`.
 
 `README.txt` is deliberately excluded from the deploy payload: in the web root it would
 be publicly readable at `sivmaster.com/README.txt` and would expose the contact email
@@ -251,7 +261,63 @@ Waiting on the owner:
    session edits `css/style.css`, the same file the manual rewrite touched. Rebuild with
    `./package.sh` after it lands so both changes ship in one archive.
 
+## Repository and hosting
+
+Git repo since 2026-12-12. GitHub account `artooshghtr-web` (credentials in the macOS
+keychain; the sibling project `sky-turkey-site/` uses the same account and is a separate
+repo, gitignored here).
+
+**The repo is PUBLIC.** Before adding a file, check it is safe to publish. The source
+PDFs, `README-setup-notes.txt` and the original zip are gitignored for this reason. The
+owner's phone and email already appear in the site footer, so they are not new exposure —
+but do not add anything further.
+
+### Known broken: the forms
+
+`register.html` and `contact.html` both post to `https://formspree.io/f/YOUR_FORM_ID` —
+the literal placeholder, never configured. **Registrations go nowhere and always have.**
+`js/script.js` detects `YOUR_FORM_ID` and lets the form submit normally so the failure is
+visible. The owner chose Formspree (2026-12-12); waiting on him for the form ID.
+
+Also worth raising: the site advertises his personal Gmail, while the domain has working
+email (MX on hosting.com.tr). An `info@sivmaster.com` address would be tidier.
+
 ## Deploying
+
+Target: **Cloudflare Pages**, deploying from GitHub on push to `main`.
+
+- Build command: *(empty — there is no build)*
+- Build output directory: `sivmaster-site`
+- Framework preset: none
+
+Cutover is staged (owner's choice, 2026-12-12): deploy to the free `*.pages.dev` URL
+first and verify, and only then move DNS. **sivmaster.com stays on hosting.com.tr until
+that check passes.**
+
+### DNS — read before touching nameservers
+
+`sivmaster.com` carries live email. Nameservers are `ns1/ns2.hosting.com.tr`; registrar
+is Realtime Register. Web, mail, webmail, cpanel and ftp all point at `77.245.159.13`.
+Moving nameservers to Cloudflare **without recreating these first will kill his email**:
+
+| Type | Name | Value |
+|---|---|---|
+| MX | `@` | `mail.sivmaster.com` (priority 10) |
+| A | `mail` | `77.245.159.13` (DNS-only, grey cloud) |
+| A | `webmail` | `77.245.159.13` (DNS-only, grey cloud) |
+| A | `ftp` | `77.245.159.13` (DNS-only, grey cloud) |
+| A | `cpanel` | `77.245.159.13` (DNS-only, grey cloud) |
+| TXT | `@` | `v=spf1 +a +mx include:_spf.hosting.com.tr -all` |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` |
+
+The mail-related A records must stay **DNS-only** (grey cloud, not proxied) — proxying
+them through Cloudflare breaks mail delivery.
+
+### Legacy path (hosting.com.tr)
+
+Still available as a fallback while the cutover is staged.
+
+### Zip upload
 
 Run `./package.sh`, then in the hosting.com.tr control panel:
 
