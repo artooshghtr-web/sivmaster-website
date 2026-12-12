@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration — Book Your Course | SIV Master</title>
+<meta name="description" content="Register for an SIV, Acro, Cross-Country or Beginner paragliding course with SIV Master in Ölüdeniz, Turkey.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261212">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="brand">
+      <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 8.6C7.2 4.7 16.8 4.7 21 8.6C16.8 10.6 7.2 10.6 3 8.6Z" fill="#fff"/><path d="M5.2 9.1L11.4 18.6M18.8 9.1L12.6 18.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="19.4" r="1.15" fill="#fff"/></svg></span>
+      SIV <span class="sub">Master</span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="manual.html">SIV Manual</a></li>
+        <li><a href="about.html">About Me</a></li>
+        <li><a href="register.html">Registration</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a href="register.html" class="btn btn-sky">Book a Course</a>
+      <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a> / Registration</div>
+    <h1>Registration</h1>
+    <p class="lead">Tell us about you and your flying experience — we'll confirm your course, dates and next steps by email or WhatsApp.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid" style="grid-template-columns: 1.4fr 1fr; gap:40px; align-items:start;">
+      <div class="form-card">
+        <div class="form-success">Thanks! Your registration has been sent — we'll reply within 24 hours to confirm dates.</div>
+
+        <!--
+          FORM SETUP — pick ONE:
+          1) Formspree (no hosting features needed): create a free form at https://formspree.io,
+             then replace the action URL below with your own endpoint (looks like
+             https://formspree.io/f/xxxxxxxx). data-ajax="true" makes it submit without leaving the page.
+          2) PHP on your own hosting: point action to "php/register-handler.php" instead —
+             see php/register-handler.php and the README for setup.
+        -->
+        <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" data-ajax="true">
+
+          <div class="field full">
+            <label for="reg-course">Which course are you registering for?</label>
+            <select id="reg-course" name="course" required>
+              <option value="">Select a course</option>
+              <option value="SIV Course">SIV Course</option>
+              <option value="Acro Course">Acro Course</option>
+              <option value="Cross-Country Course">Cross-Country Course</option>
+              <option value="Beginner Course">Beginner Course</option>
+              <option value="Not sure yet">Not sure yet — please advise</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="reg-dates">Which dates?</label>
+            <select id="reg-dates" name="dates">
+              <option value="">Select your dates</option>
+              <option value="24-29 April 2027 (SIV)">24–29 April 2027 — SIV Course</option>
+              <option value="1-5 May 2027 (SIV)">1–5 May 2027 — SIV Course</option>
+              <option value="Other dates">Other dates — please advise</option>
+            </select>
+          </div>
+
+          <h3 class="form-section-title">01 — Personal information</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-name">Name</label>
+              <input type="text" id="reg-name" name="name" required placeholder="First name">
+            </div>
+            <div class="field">
+              <label for="reg-surname">Surname</label>
+              <input type="text" id="reg-surname" name="surname" required placeholder="Last name">
+            </div>
+            <div class="field">
+              <label for="reg-dob">Date of birth</label>
+              <input type="date" id="reg-dob" name="date_of_birth">
+            </div>
+            <div class="field">
+              <label for="reg-phone">Phone number</label>
+              <input type="tel" id="reg-phone" name="phone" required placeholder="+90 5xx xxx xx xx">
+            </div>
+            <div class="field">
+              <label for="reg-email">Email</label>
+              <input type="email" id="reg-email" name="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="reg-emergency">Emergency contact <span class="hint">(name &amp; phone)</span></label>
+              <input type="text" id="reg-emergency" name="emergency_contact" placeholder="Name and phone number">
+            </div>
+          </div>
+
+          <h3 class="form-section-title">02 — Paragliding experience</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="reg-started">When did you start paragliding? <span class="hint">(month / year)</span></label>
+              <input type="text" id="reg-started" name="started_flying" placeholder="e.g. 06/2019">
+            </div>
+            <div class="field">
+              <label for="reg-flights">Flights in the last 12 months</label>
+              <input type="number" id="reg-flights" name="flights_last_12mo" min="0" placeholder="e.g. 40">
+            </div>
+            <div class="field">
+              <label for="reg-hours">Hours flown in the last 12 months</label>
+              <input type="number" id="reg-hours" name="hours_last_12mo" min="0" placeholder="e.g. 25">
+            </div>
+          </div>
+
+          <h3 class="form-section-title">03 — Equipment</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="reg-wing">Glider <span class="hint">(make &amp; model)</span></label>
+              <input type="text" id="reg-wing" name="glider" placeholder="e.g. Ozone Rush 5, size 24">
+            </div>
+            <div class="field">
+              <label for="reg-harness">Harness <span class="hint">(make &amp; model)</span></label>
+              <input type="text" id="reg-harness" name="harness" placeholder="e.g. Woody Valley Wani 2">
+            </div>
+            <div class="field">
+              <label for="reg-reserve">Rescue / reserve <span class="hint">(make &amp; model)</span></label>
+              <input type="text" id="reg-reserve" name="reserve" placeholder="e.g. Beamer 3, size S">
+            </div>
+            <div class="field full">
+              <label for="reg-repack">Date of last reserve repack</label>
+              <input type="date" id="reg-repack" name="reserve_repack_date">
+            </div>
+          </div>
+
+          <h3 class="form-section-title">04 — Health &amp; safety</h3>
+          <div class="field full">
+            <label for="reg-health">Injuries, medical conditions, allergies, or medications <span class="hint">(kept confidential, used only for your safety during the course)</span></label>
+            <textarea id="reg-health" name="health_safety" placeholder="Let us know anything we should be aware of — or write 'none'"></textarea>
+          </div>
+
+          <h3 class="form-section-title">05 — Your goal for this course</h3>
+          <div class="field full">
+            <label for="reg-goal">What would you like to achieve or improve?</label>
+            <textarea id="reg-goal" name="goal" placeholder="e.g. Feel confident recovering from a full frontal, or start learning acro basics"></textarea>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="reg-consent" name="consent" required>
+            <label for="reg-consent">I confirm the information above is accurate, and I understand paragliding carries inherent risk — I'll follow my instructor's safety briefing at all times.</label>
+          </div>
+          <div class="form-note">By submitting, you agree to be contacted by SIV Master about your registration. We don't share your details with anyone else.</div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:22px;" data-label="Send Registration">Send Registration</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:24px;">
+          <h3>What happens next?</h3>
+          <ul class="check-list">
+            <li>We reply within 24 hours to confirm availability</li>
+            <li>You'll get a course plan and gear checklist</li>
+            <li>We agree on exact dates and any deposit</li>
+            <li>See you on launch!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Prefer to talk first?</h3>
+          <p>Message us directly on WhatsApp or email — good for quick questions before you commit to dates.</p>
+          <a href="https://wa.me/905395861337" class="whatsapp-btn" style="margin-bottom:12px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"/></svg>
+            Chat on WhatsApp
+          </a>
+          <p class="mb-0"><a href="mailto:artooshghtr@gmail.com">artooshghtr@gmail.com</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 8.6C7.2 4.7 16.8 4.7 21 8.6C16.8 10.6 7.2 10.6 3 8.6Z" fill="#fff"/><path d="M5.2 9.1L11.4 18.6M18.8 9.1L12.6 18.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="19.4" r="1.15" fill="#fff"/></svg></span>
+          SIV Master
+        </div>
+        <p style="max-width:280px;">Paragliding SIV, Acro, Cross-Country and Beginner courses in Ölüdeniz, Turkey with APPI master instructor Artoosh.</p>
+        <div class="social-row">
+          <a href="#" aria-label="Instagram" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="YouTube" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Facebook" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 8h2V4h-2a4 4 0 0 0-4 4v2H9v4h2v6h4v-6h2.5l.5-4H15z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="courses.html">All Courses</a></li>
+          <li><a href="manual.html">SIV Manual</a></li>
+          <li><a href="about.html">About Me</a></li>
+          <li><a href="register.html">Registration</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Courses</h4>
+        <ul>
+          <li><a href="courses.html#dates">2027 Dates</a></li>
+          <li><a href="courses.html#siv">SIV Courses</a></li>
+          <li><a href="courses.html#acro">Acro Courses</a></li>
+          <li><a href="courses.html#xc">Cross-Country</a></li>
+          <li><a href="courses.html#beginner">Beginner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li>Ölüdeniz, Fethiye, Turkey</li>
+          <li><a href="tel:+905395861337">+90 539 586 1337</a></li>
+          <li><a href="mailto:artooshghtr@gmail.com">artooshghtr@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="js-year">2026</span> SIV Master. All rights reserved.</span>
+      <span>Site design refreshed for sivmaster.com</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+  // Pre-select the course based on ?course= in the URL (set by links from courses.html)
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var course = params.get('course');
+    var map = { siv: 'SIV Course', acro: 'Acro Course', xc: 'Cross-Country Course', beginner: 'Beginner Course' };
+    if (course && map[course]) {
+      var select = document.getElementById('reg-course');
+      if (select) select.value = map[course];
+    }
+    // Pre-select the dates too, set by the date cards on courses.html
+    var dateMap = {
+      apr2027: '24-29 April 2027 (SIV)',
+      may2027: '1-5 May 2027 (SIV)'
+    };
+    var dates = params.get('dates');
+    if (dates && dateMap[dates]) {
+      var dateSelect = document.getElementById('reg-dates');
+      if (dateSelect) dateSelect.value = dateMap[dates];
+    }
+  })();
+</script>
+</body>
+</html>

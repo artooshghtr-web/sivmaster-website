@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sivmaster",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8124", "--directory", "sivmaster-site"],
+      "port": 8124
+    },
+    {
+      "name": "skyturkey",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8125", "--directory", "sky-turkey-site"],
+      "port": 8125
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------
+# This repository is PUBLIC. Anything not ignored here is readable
+# by anyone. Check before adding files.
+# ---------------------------------------------------------------
+
+# Separate project, has its own git repo and GitHub remote
+sky-turkey-site/
+
+# Source documents the manual is written from — teaching material
+# and third-party copyright. Kept on disk, never committed.
+/*.pdf
+
+# Owner-facing setup notes: contact address and form configuration
+README-setup-notes.txt
+
+# The original delivered site, superseded by this repo
+sivmaster-website.zip
+
+# Generated deploy archives and staging
+build/
+
+# macOS
+.DS_Store
+._*

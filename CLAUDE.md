@@ -1,0 +1,300 @@
+# sivmaster.com — website
+
+The live site for SIV Master (Artun "Artoosh" Bayrak, APPI master instructor, Ölüdeniz,
+Turkey). Deployed by uploading a zip archive to hosting.com.tr and unpacking it into
+`public_html`.
+
+## Hard constraint: no build toolchain.
+
+**The hosting serves files only — there is no Node runtime, no npm, and no build step
+on the server or in this repo.** Anything added here must run from plain files served
+over HTTP.
+
+Do NOT introduce:
+
+- Node / npm / yarn / pnpm, `package.json`, `node_modules`
+- Bundlers or transpilers (Vite, webpack, esbuild, Babel, TypeScript compile step)
+- Frameworks that need a build (React/JSX, Vue SFCs, Svelte, Next.js, Astro)
+- Sass/Less/PostCSS or any CSS that must be compiled
+
+Do use:
+
+- Hand-written HTML, CSS and vanilla JS, edited in place
+- CSS custom properties, grid/flex, `@media` — the browser is the only runtime
+
+The one server-side exception is `sivmaster-site/php/`: two optional PHP form handlers
+for the registration and contact forms, used only if the host has PHP enabled. They are
+plain PHP with no dependencies, and the forms fall back to Formspree without them. This
+does not open the door to a PHP application — see README.txt section 2.
+
+If a library is genuinely needed, load it from a CDN with a `<script src>` tag pinned to
+an exact version, or vendor the single minified file into the repo. Never add a
+dependency that requires an install or build step.
+
+## Layout
+
+```
+sivmaster-site/          THE SITE — everything that gets deployed lives here
+  index.html             Home
+  courses.html           SIV / Acro / Cross-Country / Beginner
+  manual.html            The SIV Manual — General Briefing + Exercises
+  about.html             About Artoosh
+  register.html          Registration form
+  contact.html           Contact page + form
+  css/style.css          All styling, one file
+  js/script.js           Mobile menu + form submit behaviour
+  php/                   Optional PHP form handlers
+  images/                Photos
+  README.txt             Owner-facing setup notes — NOT deployed (see below)
+
+package.sh               Builds the production zip
+build/                   Generated archives
+*.pdf                    Source documents the site content is written from
+sivmaster-website.zip    The archive the site was originally delivered as
+.claude/launch.json      Local preview config (not deployed)
+```
+
+`README.txt` is deliberately excluded from the deploy payload: in the web root it would
+be publicly readable at `sivmaster.com/README.txt` and would expose the contact email
+and form configuration. Keep it out of `PAYLOAD`.
+
+## Local preview
+
+```bash
+python3 -m http.server 8124 --directory sivmaster-site
+```
+
+Then open http://localhost:8124. (Python is macOS's built-in file server, not a build
+tool.) The pages also open directly from `file://`, but relative paths are more reliable
+over HTTP.
+
+## Working style: don't package unless asked
+
+**Do not run `./package.sh` or hand over the zip after every edit.** The owner works in
+passes — wording, photos, structure — and asks for the archive when he is ready to upload
+(told to me 2026-12-07). Make the change, verify it in the local preview, say what
+changed, and stop. Build fresh when he asks.
+
+## Building the production archive
+
+```bash
+./package.sh
+```
+
+Produces `build/sivmaster-site-<YYYYMMDD>.zip`, ready to upload.
+
+What the script does, and why it matters:
+
+1. **Verifies the payload** — every path in `PAYLOAD` must exist, so a renamed or deleted
+   asset fails the build instead of shipping a broken page.
+2. **Stages a clean copy** into `build/stage/`, so repo-only files (`package.sh`,
+   `CLAUDE.md`, `README.txt`, the source PDFs, `build/`, `.claude/`) stay out.
+3. **Strips macOS cruft** — `.DS_Store` and `._*` resource forks.
+4. **Zips with the site root at the archive root** — `index.html` sits at the top level,
+   *not* inside a wrapper folder. The host unpacks the archive straight into
+   `public_html`; a nested folder would serve the site at `/sivmaster-site/` or 404.
+5. **Prints the manifest** (`unzip -l`) so the contents can be checked before upload.
+
+### Adding new files to the deploy
+
+`PAYLOAD` in `package.sh` is an explicit allowlist — nothing is globbed in. A new page or
+asset folder must be added there or it will not reach the server.
+
+### Checklist before uploading
+
+- `./package.sh` completes without error
+- The manifest lists `index.html` at the top level
+- The manifest contains no `README.txt`, `.claude/`, `build/`, `package.sh` or `*.pdf`
+- The manual has been checked at a narrow width (maneuver rows reflow below 560px)
+
+## The SIV Manual (manual.html)
+
+The main content page. **Two sections only: General Briefing and Exercises.** The owner
+removed the Basic / Intermediate / Advanced *section* structure on 2026-09-23 — do not
+reintroduce section headings or per-level numbering, and never frame the exercises as a
+fixed count or a checklist (the `.notlist` block says why; keep it).
+
+On 2026-12-07 he asked for the course to be explained as **Basic SIV / Advanced SIV**.
+That is done with a `.siv-level` pill on each exercise (`basic` = blue, `adv` = red) plus
+the `.levels-explain` box before the exercise list — labels, not sections. The flow order
+already puts the basics first (01–08 Basic, 09–15 Advanced), so nothing is regrouped. The
+split follows the APPI SIV Pilot form.
+
+**Fifteen exercises**, ids `m1`–`m15`, each a `<details class="maneuver">` block. The
+order is the owner's teaching flow — each builds on the one before, and the "Exercises you
+need first" lists cross-reference earlier entries, so reordering breaks those references.
+
+**Every exercise uses the same five-part shape.** Do not deviate — the owner asked for it
+explicitly so he can review them uniformly:
+
+1. `<h4>What is …?</h4>` — definition, plus optional `.glider-note` for wing dependence
+2. `<h4>What to know before you do it</h4>` — bullets; optional `.mandatory-box` for a
+   non-negotiable rule (used on 04, 06, 15)
+3. `<h4>Exercises you need first</h4>` — ordered list, or a sentence when there are none
+4. `<h4>The risks</h4>` — bullets
+5. `<h4>What I need to see</h4>` — his pass criteria, where he has given them; then a
+   `.gain-box` for what the pilot gains
+
+There is deliberately **no "how to fly it" section** — the owner is writing that detail
+himself and it will be added later.
+
+Content provenance, so future edits keep the sources straight:
+
+- **Maneuver text** (requirement / exercise / risk, level, category, risk rating) comes
+  from `SIV-Maneuvers-Guide_1.pdf`.
+- **Extra teaching notes** on maneuvers 02, 03 and 04, plus the speed-bar sequencing on
+  05, come from `Paragliding_Maneuver_Syllabus.pdf` (the instructor's own syllabus).
+- **Pitch-control failure modes** (over-piloting / shy-piloting) and the mandatory
+  speed-bar sequence come from `siv_pilot_handbook.pdf`.
+- `Screenshot 2025-11-16 at 20.15.54 3.pdf` is the official APPI SIV Pilot assessment
+  form (v2.1) — theoretical knowledge, mental state, and the basic/optional/advanced
+  exercise lists. **Not yet represented on the site.**
+
+Risk chip classes are `low`, `moderate`, `high`; colours come from the `--risk-*`
+variables in `css/style.css`.
+
+## Owner review — round 2 applied (2026-12-07)
+
+- **B-line stall deleted.** Exercise removed, remaining ones renumbered 01–15
+  (ids `m1`–`m15`). It was also the example in the `.notlist` block ("many modern gliders
+  will not give a proper B-line stall"); that sentence was rewritten to make the same
+  point generically. No B-line references remain.
+- **Basic SIV / Advanced SIV labelling added** — see the manual section above.
+
+## Owner review — round 1 applied (2026-10-03)
+
+He read the proof and gave three corrections, all applied:
+
+1. **Spiral prerequisites** are now Pitch control, Roll and 360–360 dive, with the word
+   **mastered** — "not just tried once". Active piloting dropped from that list (it is
+   already a bullet under "What to know before you do it").
+2. **Parachutal stall deleted.** The exercise is gone and the remaining entries were
+   renumbered 01–16 (ids `m1`–`m16`). Spin's prerequisite list now reads Full stall,
+   Side collapse. The one surviving mention is in the B-line stall's risks — a wing left
+   "hung in a parachutal stall" — which is a *state*, not the deleted exercise. Keep it.
+3. **No maneuver is to be called difficult.** He said so explicitly: do not rank exercises
+   by difficulty anywhere on the site. Removed "the most demanding version…" from
+   Wingovers and "makes every earlier one feel small" from Full stall. Watch for this
+   wording creeping back in.
+   Also: **the stall comes before the spins** — a spin is a stall, so the stalled wing has
+   to come first. Full stall (12) sits ahead of Spin (13) and Dynamic spin (14), and the
+   Full stall entry states the reason.
+
+## Next up (paused 2026-09-23)
+
+**The owner is reading the manual through, exercise by exercise.** He has the proof at
+`build/SIV-Manual-review.pdf` (31 pages, everything expanded). Expect marked-up
+corrections next — apply them, do not pre-emptively rewrite.
+
+**Full archive built and handed over 2026-12-12** —
+`build/sivmaster-site-20261212.zip` (1.8 MB, 20 files). By this point every page, the
+stylesheet, three new images (`siv-course.jpg`, `acro-course.jpg`, `artoosh-portrait.jpg`)
+and `SIV-Manual.pdf` differ from `sivmaster-website.zip`, so the two-file shortcut no
+longer applies — the whole archive goes up. See "Deploying" below.
+
+Open questions put to him, still unanswered:
+
+- **Symmetric (05) vs front (06) collapse are separate entries.** His handbook calls it
+  "Symmetric (Frontal) Collapse" — one thing — while the maneuvers guide splits them
+  (symmetric = both A-risers at trim; front = A+B on the bar). Both entries were kept
+  rather than merged, because merging is a teaching decision. Awaiting his call.
+- **Autorotation (11)** — he has not yet said whether to keep it. It still carries the
+  `.pending-box`.
+- **The "What you gain" boxes** are written by me in the spirit of his Spiral one; only
+  Spiral's is his own words. Flagged to him as the most likely thing to not sound like him.
+- **Autorotation (11)** is deliberately thin — only what his own documents support, with a
+  `.pending-box` saying the detail is still being written. Do not invent technique here.
+
+Waiting on the owner:
+
+0. **Diagrams.** The two SVG diagrams in `manual.html` — the three profiles (`#b1a`) and
+   the pitch motion curve (`#b1b`) — are temporary. He is redrawing both (generating them
+   with Gemini) and will send images. Do not invest further effort in the SVGs. When his
+   files arrive, drop them into `sivmaster-site/images/` and replace the whole
+   `<figure class="diagram">` block with:
+
+   ```html
+   <figure class="diagram">
+     <img src="images/NAME.png" alt="...">
+     <figcaption>...</figcaption>
+   </figure>
+   ```
+
+   `images` is already in `PAYLOAD`, and `.diagram img` needs no new CSS.
+
+1. **Photos.** Six spots still show a dashed "Photo coming soon" box. Replace the
+   `<div class="media-placeholder">...</div>` with `<img src="images/NAME.jpg" alt="...">`
+   and drop the file in `sivmaster-site/images/` (JPG or WebP, under ~400KB):
+
+   | File | Line | Section |
+   |---|---|---|
+   | `courses.html` | 49 | Courses page hero |
+   | `courses.html` | 80 | SIV Courses |
+   | `courses.html` | 109 | Acro Courses |
+   | `courses.html` | 137 | Cross-Country Courses |
+   | `index.html` | 118 | Beginner Courses |
+   | `contact.html` | 93 | Contact page |
+
+   Two spots are already filled: `images/hero-flight.jpg` (home hero) and
+   `images/about-portrait.jpg` (About page).
+
+2. **More changes**, unspecified — the owner said they would come back with them.
+
+3. **The APPI assessment form is still not on the site.** `Screenshot 2025-11-16 at
+   20.15.54 3.pdf` is the official APPI SIV Pilot form v2.1: theoretical knowledge,
+   six mental-state criteria assessed at Basic and Advanced level, and the
+   basic / optional-basic / advanced / optional-advanced exercise lists. It is
+   assessment structure rather than maneuver content, so it does not belong in
+   `manual.html` — it would suit a new page.
+
+4. **Mobile header overlap** was handed to a separate session (see Known issues). That
+   session edits `css/style.css`, the same file the manual rewrite touched. Rebuild with
+   `./package.sh` after it lands so both changes ship in one archive.
+
+## Deploying
+
+Run `./package.sh`, then in the hosting.com.tr control panel:
+
+1. **File Manager → `public_html`** (the web root — it already holds `index.html`).
+2. **Upload** the zip from `build/`.
+3. **Extract** it *in place*, choosing **overwrite**. The archive root is the site root,
+   so files land directly in `public_html/`, not in a subfolder.
+4. **Delete the zip from the server** — otherwise it is downloadable at
+   `sivmaster.com/sivmaster-site-<date>.zip`.
+5. Hard-refresh (Cmd+Shift+R / Ctrl+F5) and check the home page, the manual, and the
+   PDF link.
+
+Extracting over the top only overwrites and adds; it never deletes. A file removed from
+the repo stays on the server until deleted by hand.
+
+### Cache busting
+
+LiteSpeed sends `cache-control: public, max-age=604800` — a week. `style.css` is
+therefore linked as `style.css?v=YYYYMMDD` on all six pages. **Bump that stamp whenever
+`css/style.css` changes**, or returning visitors keep the old stylesheet and the page
+renders with styles missing (this is what produced the giant warning triangle on
+2026-12-03). Current stamp: `20261212`.
+
+```bash
+sed -i '' 's/style\.css?v=[0-9]*/style.css?v='"$(date +%Y%m%d)"'/g' sivmaster-site/*.html
+```
+
+HTML files are not cache-busted, so a page can also lag by up to a week for someone who
+visited recently. Nothing to do about it short of host-level cache rules.
+
+## Known issues (pre-existing, not yet fixed)
+
+None currently open.
+
+Fixed: the mobile header overlap, where the "Book a Course" button sat on top of the
+"SIV Master" brand text. The `@media (max-width: 880px)` block hid `.nav-cta .btn-primary`,
+but the header button is `.btn btn-sky`, so the rule never matched. The button is now
+hidden below 560px (the hamburger menu carries the Registration link), and `.nav` has a
+`gap` with a non-shrinking `.nav-cta` so the two can no longer collide.
+
+## External dependency
+
+Every page loads Inter and Poppins from Google Fonts. It degrades cleanly to system
+fonts. To remove the third-party request, download the woff2 files into a `fonts/`
+directory, replace the `<link>` with local `@font-face` rules, and add `fonts` to
+`PAYLOAD`.
