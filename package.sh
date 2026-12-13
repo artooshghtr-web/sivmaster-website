@@ -28,7 +28,7 @@ ARCHIVE="$ROOT/build/sivmaster-site-$STAMP.zip"
 # README-setup-notes.txt and php/ were moved to the repo root precisely so
 # they can never be served. The PHP handlers are unused (the forms post to
 # Formspree) and Cloudflare Pages cannot run PHP, so they are not deployed.
-PAYLOAD="index.html courses.html manual.html about.html register.html contact.html css js images"
+PAYLOAD="index.html courses.html manual.html about.html register.html contact.html 404.html css js images"
 
 # --- 1. sanity check: every payload path must exist -------------
 for item in $PAYLOAD; do
