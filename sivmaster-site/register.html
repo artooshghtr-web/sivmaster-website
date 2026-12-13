@@ -49,15 +49,8 @@
       <div class="form-card">
         <div class="form-success">Thanks! Your registration has been sent — we'll reply within 24 hours to confirm dates.</div>
 
-        <!--
-          FORM SETUP — pick ONE:
-          1) Formspree (no hosting features needed): create a free form at https://formspree.io,
-             then replace the action URL below with your own endpoint (looks like
-             https://formspree.io/f/xxxxxxxx). data-ajax="true" makes it submit without leaving the page.
-          2) PHP on your own hosting: point action to "php/register-handler.php" instead —
-             see php/register-handler.php and the README for setup.
-        -->
-        <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" data-ajax="true">
+        <form action="https://formspree.io/f/xwlbobay" method="POST" data-ajax="true">
+          <input type="hidden" name="_subject" value="New SIV Master registration">
 
           <div class="field full">
             <label for="reg-course">Which course are you registering for?</label>
