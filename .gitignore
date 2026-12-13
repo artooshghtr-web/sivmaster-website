@@ -3,8 +3,9 @@
 # by anyone. Check before adding files.
 # ---------------------------------------------------------------
 
-# Separate project, has its own git repo and GitHub remote
+# Separate projects, each with its own git repo
 sky-turkey-site/
+skyspeedfly-site/
 
 # Source documents the manual is written from — teaching material
 # and third-party copyright. Kept on disk, never committed.
