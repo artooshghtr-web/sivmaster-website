@@ -307,6 +307,30 @@ Cutover is staged (owner's choice, 2026-12-12): deploy to the free `*.pages.dev`
 first and verify, and only then move DNS. **sivmaster.com stays on hosting.com.tr until
 that check passes.**
 
+### Live infrastructure (set up 2026-12-13)
+
+| Thing | Value |
+|---|---|
+| GitHub | `artooshghtr-web/sivmaster-website` (public) |
+| Cloudflare account | Artooshghtr@gmail.com, id `6a0080f57762ee46fea81297b739df40` |
+| Pages project | `sivmaster-website`, output dir `sivmaster-site`, branch `main` |
+| Zone id | `d196db5b20d59e7e9b1d3886a0b1d839` |
+| Cloudflare nameservers | `chuck.ns.cloudflare.com`, `heather.ns.cloudflare.com` |
+
+**`*.pages.dev` is blocked by Turkish ISPs.** Verified 2026-12-13: Turkcell
+Superonline returns `213.14.227.50` for any `*.pages.dev` name, and the block follows
+the hostname (TLS SNI), not the IP — the same Cloudflare IP serves `www.cloudflare.com`
+fine. Consequences:
+
+- The owner cannot open the `.pages.dev` preview from Turkey. Don't send him those links.
+- **Branch preview deployments are therefore useless to him** — they are all
+  `*.pages.dev` subdomains. Review changes in the local preview instead.
+- The custom domain `sivmaster.com` is unaffected and works normally.
+
+The zone was imported as an exact copy of the hosting.com.tr records, with **every record
+set to DNS-only (grey cloud)** so that the nameserver switch changes nothing. Verified
+record-for-record against `ns1.hosting.com.tr` before cutover.
+
 ### DNS — read before touching nameservers
 
 `sivmaster.com` carries live email. Nameservers are `ns1/ns2.hosting.com.tr`; registrar
