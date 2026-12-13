@@ -29,9 +29,11 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (e) {
       var action = form.getAttribute('action') || '';
       if (action.indexOf('YOUR_FORM_ID') !== -1) {
-        // Endpoint not configured yet — let it submit normally so the user notices,
-        // but warn in the console for the site owner.
-        console.warn('SIV Master: form endpoint not configured yet. See README for setup steps.');
+        // The form endpoint is not configured. Do NOT post to it — the provider
+        // answers with its own "form not found" error page and the enquiry is lost.
+        // Instead, keep the visitor's answers and hand them a way to send them.
+        e.preventDefault();
+        showManualFallback(form);
         return;
       }
       e.preventDefault();
@@ -59,6 +61,56 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
   });
+
+
+  // Fallback when no form endpoint is configured: turn the filled-in form into a
+  // ready-to-send email (and a phone number), so an enquiry is never silently lost.
+  function showManualFallback(form) {
+    var CONTACT_EMAIL = 'artooshghtr@gmail.com';
+    var CONTACT_PHONE = '+905395861337';
+
+    var lines = [];
+    form.querySelectorAll('input, select, textarea').forEach(function (field) {
+      if (!field.name || field.type === 'submit' || field.type === 'button') { return; }
+      var value = (field.type === 'checkbox') ? (field.checked ? 'Yes' : 'No') : (field.value || '').trim();
+      if (!value) { return; }
+      var label = '';
+      if (field.id) {
+        var l = form.querySelector('label[for="' + field.id + '"]');
+        if (l) { label = l.textContent.replace(/\s+/g, ' ').replace(/\*$/, '').trim(); }
+      }
+      if (!label) { label = field.name.replace(/_/g, ' '); }
+      lines.push(label + ': ' + value);
+    });
+
+    var body = lines.join('\n');
+    var subject = 'Course enquiry from the website';
+    var mailto = 'mailto:' + CONTACT_EMAIL +
+                 '?subject=' + encodeURIComponent(subject) +
+                 '&body=' + encodeURIComponent(body);
+
+    var box = form.parentElement.querySelector('.js-manual-fallback');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'form-success js-manual-fallback';
+      form.parentElement.insertBefore(box, form);
+    }
+    box.innerHTML =
+      '<h3 style="margin-top:0;">Almost there — one more tap</h3>' +
+      '<p>Online booking is being set up. Your answers are saved below — send them ' +
+      'with the button and you are booked in the queue. Nothing has been lost.</p>' +
+      '<p style="margin:18px 0;">' +
+        '<a class="btn btn-primary" href="' + mailto + '">Send by email</a>' +
+        '<a class="btn btn-sky" style="margin-left:10px;" href="tel:' + CONTACT_PHONE + '">Call ' + CONTACT_PHONE + '</a>' +
+      '</p>' +
+      '<p style="font-size:0.9em;">If the button does nothing, copy the details below and email them to <strong>' + CONTACT_EMAIL + '</strong>.</p>' +
+      '<textarea readonly rows="8" style="width:100%;font-family:inherit;font-size:0.9em;">' +
+        body.replace(/</g, '&lt;') +
+      '</textarea>';
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    console.warn('SIV Master: form endpoint not configured — showed the manual fallback instead of losing the enquiry.');
+  }
 
   // Footer year
   document.querySelectorAll('.js-year').forEach(function (el) {
