@@ -22,3 +22,7 @@ build/
 # macOS
 .DS_Store
 ._*
+
+# Instagram analytics and strategy notes. Private business data —
+# follower counts, reach, conversion. Never publish.
+instagram-notes.md
