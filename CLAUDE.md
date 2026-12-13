@@ -1,8 +1,8 @@
 # sivmaster.com — website
 
 The live site for SIV Master (Artun "Artoosh" Bayrak, APPI master instructor, Ölüdeniz,
-Turkey). Deployed by uploading a zip archive to hosting.com.tr and unpacking it into
-`public_html`.
+Turkey). Deployed by **pushing to `main`** — Cloudflare Pages builds and publishes it. The old
+zip-to-hosting.com.tr route is a fallback only.
 
 ## Hard constraint: no build toolchain.
 
@@ -330,6 +330,28 @@ fine. Consequences:
 The zone was imported as an exact copy of the hosting.com.tr records, with **every record
 set to DNS-only (grey cloud)** so that the nameserver switch changes nothing. Verified
 record-for-record against `ns1.hosting.com.tr` before cutover.
+
+### LIVE ON CLOUDFLARE PAGES (2026-12-13)
+
+**sivmaster.com is now served by Cloudflare Pages. Pushing to `main` deploys it.**
+There is no zip step any more. `package.sh` is kept only as a fallback.
+
+Apex and `www` are proxied CNAMEs to `sivmaster-website.pages.dev` (orange cloud —
+Pages requires the proxy). Everything else stays DNS-only so mail keeps working.
+
+Two things found and fixed at cutover, worth remembering:
+
+1. **Pages strips `.html`.** `/courses.html` 308-redirects to `/courses`. Links still
+   work, but every internal link costs a redirect because they all end in `.html`.
+   Not fixed — changing them is a content decision. Live URLs are the extensionless ones.
+2. **Unknown paths returned the home page with HTTP 200**, so `/anything.pdf` looked
+   like a real page to search engines. Fixed by adding `404.html`, which Pages picks up
+   automatically. It is in `PAYLOAD` too.
+
+**Cache purging.** The CDN honours `_headers`, so a wrong response can stick at the edge
+for as long as its rule says. If something stale is being served, purge from the
+dashboard (Caching → Configuration → Purge Everything). This bit us once: the
+`/SIV-Manual.pdf` rule kept a bad 200 alive after the 404 fix had already deployed.
 
 ### DNS cutover DONE (2026-12-13)
 
