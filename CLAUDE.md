@@ -347,6 +347,22 @@ fine. Consequences:
   `*.pages.dev` subdomains. Review changes in the local preview instead.
 - The custom domain `sivmaster.com` is unaffected and works normally.
 
+**The owner's own router served stale DNS for hours after the cutover** (2026-12-13).
+It kept answering `77.245.159.13` — the old host — while Cloudflare's nameservers,
+1.1.1.1 and 8.8.8.8 all returned the new addresses. Flushing the Mac's cache did not
+help, because the Mac just re-asked the router. He now has Wi-Fi DNS set to
+`1.1.1.1 8.8.8.8` and sees changes immediately.
+
+**So: when he reports that a change "isn't showing", do not assume the deploy failed.**
+Check what the live site actually serves, bypassing local DNS:
+
+```bash
+curl -s --resolve sivmaster.com:443:172.67.152.72 https://sivmaster.com/ | grep -o 'SOMETHING'
+```
+
+This cost two rounds of confusion over the `100+ Courses taught` change — the site had
+been correct the whole time.
+
 The zone was imported as an exact copy of the hosting.com.tr records, with **every record
 set to DNS-only (grey cloud)** so that the nameserver switch changes nothing. Verified
 record-for-record against `ns1.hosting.com.tr` before cutover.
