@@ -285,15 +285,35 @@ for when it returns. To restore: regenerate the PDF, put it back in `sivmaster-s
 re-add it to `PAYLOAD`, and restore the two markup blocks from git history
 (commit before this one).
 
-### Known broken: the forms
+### The forms (working since 2026-12-13)
 
-`register.html` and `contact.html` both post to `https://formspree.io/f/YOUR_FORM_ID` —
-the literal placeholder, never configured. **Registrations go nowhere and always have.**
-`js/script.js` detects `YOUR_FORM_ID` and lets the form submit normally so the failure is
-visible. The owner chose Formspree (2026-12-12); waiting on him for the form ID.
+Both `register.html` and `contact.html` post to **`https://formspree.io/f/xwlbobay`**
+(the owner's own Formspree account). Each carries a hidden `_subject` so the two are
+distinguishable in the inbox:
 
-Also worth raising: the site advertises his personal Gmail, while the domain has working
-email (MX on hosting.com.tr). An `info@sivmaster.com` address would be tidier.
+| Page | `_subject` |
+|---|---|
+| `register.html` | New SIV Master registration |
+| `contact.html` | Contact message from sivmaster.com |
+
+Verified end to end on the live site: a browser submission stays on the page, shows the
+success message, and arrives in the Formspree inbox.
+
+**Formspree's spam filter is real.** A `curl` POST with obvious test content went
+straight to the Spam tab. A genuine browser submission landed in the Inbox. If the owner
+ever says "nobody is booking", **check the Spam tab in the Formspree dashboard before
+assuming the form is broken.**
+
+Free tier: 50 submissions a month. Both forms share one endpoint, so they share that
+allowance.
+
+`js/script.js` still detects a `YOUR_FORM_ID` action and, instead of posting to a dead
+endpoint, turns the answers into a prefilled email plus a phone link (`showManualFallback`).
+That is a safety net now, not the active path — it means a misconfigured endpoint can
+never silently swallow a booking again.
+
+Worth raising: the site advertises a personal Gmail in the footer, while the domain has
+working email (MX on hosting.com.tr). An `info@sivmaster.com` address would be tidier.
 
 ## Deploying
 
@@ -416,6 +436,11 @@ therefore linked as `style.css?v=YYYYMMDD` on all six pages. **Bump that stamp w
 `css/style.css` changes**, or returning visitors keep the old stylesheet and the page
 renders with styles missing (this is what produced the giant warning triangle on
 2026-12-03). Current stamp: `20261212`.
+
+`js/script.js` is versioned the same way (`?v=YYYYMMDD`, currently `20261213`) — **bump
+it whenever the JS changes.** `_headers` caches `/js/*` for a day, so without the bump a
+JavaScript fix can take 24 hours to reach a returning visitor. This was a real bug: it
+silently hid a form fix during testing on 2026-12-13.
 
 ```bash
 sed -i '' 's/style\.css?v=[0-9]*/style.css?v='"$(date +%Y%m%d)"'/g' sivmaster-site/*.html
