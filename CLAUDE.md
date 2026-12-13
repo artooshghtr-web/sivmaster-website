@@ -331,7 +331,24 @@ The zone was imported as an exact copy of the hosting.com.tr records, with **eve
 set to DNS-only (grey cloud)** so that the nameserver switch changes nothing. Verified
 record-for-record against `ns1.hosting.com.tr` before cutover.
 
-### DNS — read before touching nameservers
+### DNS cutover DONE (2026-12-13)
+
+Nameservers were changed at hosting.com.tr to `chuck.ns.cloudflare.com` /
+`heather.ns.cloudflare.com`. The registry picked it up within minutes and Cloudflare is
+now authoritative. Verified immediately after:
+
+- MX, `mail` A, SPF, DKIM, DMARC all answering correctly from Cloudflare
+- `mail.sivmaster.com:993` (IMAP) still reachable — mail server live
+- web / www / webmail / cpanel still `77.245.159.13`
+- `https://sivmaster.com` still HTTP 200
+
+In the hosting.com.tr panel the checkbox **"İnternet sitem Hosting.com.tr'de çalışıyor"
+must stay unticked** — ticking it resets the nameservers back to theirs.
+
+**The website is still served by hosting.com.tr.** The last step — adding `sivmaster.com`
+and `www` as custom domains on the Pages project — has NOT been done yet.
+
+### DNS — original records, for reference / rollback
 
 `sivmaster.com` carries live email. Nameservers are `ns1/ns2.hosting.com.tr`; registrar
 is Realtime Register. Web, mail, webmail, cpanel and ftp all point at `77.245.159.13`.
